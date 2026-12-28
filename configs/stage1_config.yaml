@@ -210,3 +210,45 @@ policy:
       severity: "REFER"
       priority: 13
       reason_text: "Loan amount exceeds auto-approval ticket limit and requires senior sign-off."
+
+adverse_action:
+  output_dir: "data/processed/stage1_adverse_action"
+  max_reasons: 4
+  fidelity_sample_size: 100
+  feature_groups:
+    AA_LOAN_BURDEN:
+      features: ["loan_to_income_calc", "loan_amnt", "annual_surplus_proxy"]
+      protected_flag: false
+      reason_text: "Requested loan amount is high relative to annual income and surplus."
+    AA_INCOME_LEVEL:
+      features: ["person_income"]
+      protected_flag: false
+      reason_text: "Annual income is lower than comparable approved applications."
+    AA_PRIOR_DEFAULT:
+      features: ["prior_default_flag"]
+      protected_flag: false
+      reason_text: "Credit bureau record indicates a prior default on file."
+    AA_HOME_STABILITY:
+      features: ["person_home_ownership"]
+      protected_flag: false
+      reason_text: "Housing status reflects higher historical repayment risk."
+    AA_EMPLOYMENT_STABILITY:
+      features: ["person_emp_length", "emp_to_age_ratio", "emp_length_is_missing", "emp_minus_cred_hist"]
+      protected_flag: false
+      reason_text: "Short, inconsistent, or unverified employment history increased risk."
+    AA_CREDIT_HISTORY:
+      features: ["cb_person_cred_hist_length", "cred_hist_to_age_ratio"]
+      protected_flag: false
+      reason_text: "Length of established credit history increased risk."
+    AA_LOAN_PURPOSE:
+      features: ["loan_intent"]
+      protected_flag: false
+      reason_text: "Stated loan purpose carries higher historical default risk."
+    AA_AGE_PROFILE:
+      features: ["person_age"]
+      protected_flag: true
+      reason_text: "Age segment contributed to higher historical risk (flagged for fairness review)."
+    AA_DATA_QUALITY:
+      features: ["any_quality_flag"]
+      protected_flag: false
+      reason_text: "Flagged or inconsistent input fields required risk adjustment."
