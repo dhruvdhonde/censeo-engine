@@ -170,3 +170,43 @@ ecl:
       gdp_growth_pp: -3.0
       unemployment_pp: 2.5
       policy_rate_pp: 1.50
+
+policy:
+  output_dir: "data/processed/stage1_policy"
+  assumptions_label: "illustrative_stage1_policy_rules_editable_without_retraining"
+  min_age: 21
+  min_income_floor: 10000
+  max_lti_knockout: 0.60
+  senior_review_loan_amount: 30000
+  refer_on_prior_default: true
+  refer_on_missing_emp_length: true
+  refer_on_data_quality_flag: true
+  rules_meta:
+    POL_MIN_AGE:
+      severity: "HARD_DECLINE"
+      priority: 1
+      reason_text: "Applicant is below the minimum underwriting age (21 years)."
+    POL_MIN_INCOME:
+      severity: "HARD_DECLINE"
+      priority: 2
+      reason_text: "Verified annual income is below the minimum policy floor."
+    POL_MAX_LTI:
+      severity: "HARD_DECLINE"
+      priority: 3
+      reason_text: "Requested loan-to-income ratio exceeds the maximum policy limit."
+    POL_DATA_QUALITY_REVIEW:
+      severity: "REFER"
+      priority: 10
+      reason_text: "Application contains missing or flagged core fields requiring manual verification."
+    POL_PRIOR_DEFAULT_REVIEW:
+      severity: "REFER"
+      priority: 11
+      reason_text: "Prior default on bureau file requires manual underwriter review."
+    POL_MISSING_EMP_VERIFY:
+      severity: "REFER"
+      priority: 12
+      reason_text: "Employment length is missing and requires income or tenure verification."
+    POL_LARGE_LOAN_SIGN_OFF:
+      severity: "REFER"
+      priority: 13
+      reason_text: "Loan amount exceeds auto-approval ticket limit and requires senior sign-off."
