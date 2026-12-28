@@ -252,3 +252,20 @@ adverse_action:
       features: ["any_quality_flag"]
       protected_flag: false
       reason_text: "Flagged or inconsistent input fields required risk adjustment."
+
+fairness:
+  output_dir: "data/processed/stage1_fairness"
+  assumptions_label: "stage1_public_dataset_proxy_audit_no_race_or_gender_columns"
+  min_group_size: 100
+  disparate_impact_min_ratio: 0.80
+  eo_diff_amber_threshold: 0.10
+  proxy_corr_flag_threshold: 0.30
+  age_direct_column: "person_age"
+  age_derived_columns:
+    - "person_age"
+    - "emp_to_age_ratio"
+    - "cred_hist_to_age_ratio"
+  sensitive_slices:
+    - "age_band"
+    - "person_home_ownership"
+    - "loan_intent"
