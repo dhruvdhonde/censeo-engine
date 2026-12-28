@@ -15,20 +15,15 @@ NUMERIC_FEATURES = [
     "person_income",
     "person_emp_length",
     "loan_amnt",
-    "loan_percent_income",
     "cb_person_cred_hist_length",
     "prior_default_flag",
     "emp_length_is_missing",
     "any_quality_flag",
     "loan_to_income_calc",
-    "percent_income_gap",
-    "income_per_loan_dollar",
     "emp_to_age_ratio",
     "cred_hist_to_age_ratio",
     "emp_minus_cred_hist",
     "annual_surplus_proxy",
-    "log_person_income",
-    "log_loan_amnt",
 ]
 
 CATEGORICAL_FEATURES = [
@@ -41,7 +36,6 @@ APP_TIME_QUALITY_FLAGS = [
     "flag_bad_emp_length",
     "flag_bad_income",
     "flag_bad_loan_amnt",
-    "flag_bad_percent_income",
     "flag_bad_cred_hist",
 ]
 
@@ -57,6 +51,7 @@ def build_stage1_features(config_path: Path = Path("configs/stage1_config.yaml")
     cfg = load_config(config_path)
     ds = cfg["dataset"]
     rules = cfg["quality_rules"]
+    guard = cfg["leakage_guard"]
     feat_cfg = cfg["features"]
     split_cfg = cfg["split"]
 
@@ -94,25 +89,31 @@ def build_stage1_features(config_path: Path = Path("configs/stage1_config.yaml")
         .alias("prior_default_flag"),
         pl.col("person_emp_length").is_null().cast(pl.UInt8).alias("emp_length_is_missing"),
         (any_flag_sum > 0).cast(pl.UInt8).alias("any_quality_flag"),
-        pl.when(pl.col("person_income").is_not_null() & (pl.col("person_income") > 0) & pl.col("loan_amnt").is_not_null())
+        pl.when(
+            pl.col("person_income").is_not_null()
+            & (pl.col("person_income") > 0)
+            & pl.col("loan_amnt").is_not_null()
+        )
         .then(pl.col("loan_amnt") / pl.col("person_income"))
         .otherwise(None)
         .cast(pl.Float64)
         .fill_nan(None)
         .alias("loan_to_income_calc"),
-        pl.when(pl.col("loan_amnt").is_not_null() & (pl.col("loan_amnt") > 0) & pl.col("person_income").is_not_null())
-        .then(pl.col("person_income") / pl.col("loan_amnt"))
-        .otherwise(None)
-        .cast(pl.Float64)
-        .fill_nan(None)
-        .alias("income_per_loan_dollar"),
-        pl.when(pl.col("person_age").is_not_null() & (pl.col("person_age") > min_work_age) & pl.col("person_emp_length").is_not_null())
+        pl.when(
+            pl.col("person_age").is_not_null()
+            & (pl.col("person_age") > min_work_age)
+            & pl.col("person_emp_length").is_not_null()
+        )
         .then(pl.col("person_emp_length") / (pl.col("person_age") - min_work_age))
         .otherwise(None)
         .cast(pl.Float64)
         .fill_nan(None)
         .alias("emp_to_age_ratio"),
-        pl.when(pl.col("person_age").is_not_null() & (pl.col("person_age") > min_work_age) & pl.col("cb_person_cred_hist_length").is_not_null())
+        pl.when(
+            pl.col("person_age").is_not_null()
+            & (pl.col("person_age") > min_work_age)
+            & pl.col("cb_person_cred_hist_length").is_not_null()
+        )
         .then(pl.col("cb_person_cred_hist_length") / (pl.col("person_age") - min_work_age))
         .otherwise(None)
         .cast(pl.Float64)
@@ -126,33 +127,19 @@ def build_stage1_features(config_path: Path = Path("configs/stage1_config.yaml")
         .cast(pl.Float64)
         .fill_nan(None)
         .alias("annual_surplus_proxy"),
-        pl.when(pl.col("person_income").is_not_null() & (pl.col("person_income") > 0))
-        .then(pl.col("person_income").cast(pl.Float64).log())
-        .otherwise(None)
-        .cast(pl.Float64)
-        .fill_nan(None)
-        .alias("log_person_income"),
-        pl.when(pl.col("loan_amnt").is_not_null() & (pl.col("loan_amnt") > 0))
-        .then(pl.col("loan_amnt").cast(pl.Float64).log())
-        .otherwise(None)
-        .cast(pl.Float64)
-        .fill_nan(None)
-        .alias("log_loan_amnt"),
-    )
-
-    df = df.with_columns(
-        (pl.col("loan_percent_income") - pl.col("loan_to_income_calc"))
-        .cast(pl.Float64)
-        .fill_nan(None)
-        .alias("percent_income_gap")
     )
 
     all_model_features = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    forbidden = set(cfg["leakage_guard"]["post_underwriting_columns"]) | {
+    post_uw = list(guard["post_underwriting_columns"])
+    artifact_cols = list(guard.get("dataset_artifact_columns", []))
+    redundant_cols = list(guard.get("redundant_columns", []))
+
+    forbidden = set(post_uw) | set(artifact_cols) | set(redundant_cols) | {
         target_col,
         "row_id",
         "split",
         "flag_bad_int_rate",
+        "flag_bad_percent_income",
     }
     leaked = sorted(forbidden & set(all_model_features))
     if leaked:
@@ -231,7 +218,11 @@ def build_stage1_features(config_path: Path = Path("configs/stage1_config.yaml")
         "numeric_features": NUMERIC_FEATURES,
         "categorical_features": CATEGORICAL_FEATURES,
         "all_model_features": all_model_features,
-        "excluded_leakage_columns": cfg["leakage_guard"]["post_underwriting_columns"],
+        "excluded_leakage_columns": {
+            "post_underwriting": post_uw,
+            "dataset_artifacts": artifact_cols,
+            "redundant_transforms": redundant_cols,
+        },
         "feature_null_counts": null_counts,
     }
 

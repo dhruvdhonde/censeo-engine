@@ -203,14 +203,15 @@ def train_lgbm_variant(
         params["monotone_constraints"] = monotone_constraints
         if use_advanced_method:
             params["monotone_constraints_method"] = str(
-                lgb_cfg.get("monotone_constraints_method", "advanced")
+                lgb_cfg.get("monotone_constraints_method", "intermediate")
             )
 
     model = lgb.LGBMClassifier(**params)
     model.fit(
         splits_x["train"],
         splits_y["train"],
-        eval_set=[(splits_x["val"], splits_y["val"])],
+        eval_X=splits_x["val"],
+        eval_y=splits_y["val"],
         eval_metric="binary_logloss",
         categorical_feature=categorical_features,
         callbacks=[
@@ -513,7 +514,7 @@ def run_stage1_gbdt(config_path: Path = Path("configs/stage1_config.yaml")) -> d
     mono_run_id = log_variant(
         mono_report,
         {
-            "monotone_constraints_method": lgb_cfg.get("monotone_constraints_method", "advanced"),
+            "monotone_constraints_method": lgb_cfg.get("monotone_constraints_method", "intermediate"),
             "constrained_feature_count": int(sum(1 for v in monotone_vec if v != 0)),
         },
         [model_txt_path, metadata_path, imp_path, comp_csv_path, plot_path, mono_report_path],

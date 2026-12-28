@@ -39,6 +39,13 @@ leakage_guard:
   post_underwriting_columns:
     - "loan_grade"
     - "loan_int_rate"
+  dataset_artifact_columns:
+    - "loan_percent_income"
+    - "percent_income_gap"
+  redundant_columns:
+    - "income_per_loan_dollar"
+    - "log_person_income"
+    - "log_loan_amnt"
 
 features:
   output_parquet: "data/processed/stage1_features.parquet"
@@ -79,27 +86,22 @@ lgbm:
   reg_alpha: 0.5
   reg_lambda: 2.0
   early_stopping_rounds: 75
-  monotone_constraints_method: "advanced"
-  monotone_sample_rows: 100
+  monotone_constraints_method: "intermediate"
+  monotone_sample_rows: 200
   monotone_grid_points: 25
   monotone_constraints:
     person_age: 0
     person_income: -1
     person_emp_length: -1
     loan_amnt: 1
-    loan_percent_income: 1
     cb_person_cred_hist_length: -1
     prior_default_flag: 1
     emp_length_is_missing: 0
     any_quality_flag: 0
     loan_to_income_calc: 1
-    percent_income_gap: 0
-    income_per_loan_dollar: -1
     emp_to_age_ratio: -1
     cred_hist_to_age_ratio: 0
     emp_minus_cred_hist: 0
     annual_surplus_proxy: -1
-    log_person_income: -1
-    log_loan_amnt: 1
     person_home_ownership: 0
     loan_intent: 0
