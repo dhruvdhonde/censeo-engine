@@ -130,3 +130,43 @@ calibration:
   singleton_one_action: "AUTO_DECLINE"
   ambiguous_set_action: "HUMAN_REVIEW"
   empty_set_action: "HUMAN_REVIEW"
+ecl:
+  output_dir: "data/processed/stage1_ecl"
+  assumptions_label: "illustrative_stage1_assumptions_pending_stage4_survival_fit"
+  tenor_years: 3
+  hazard_multipliers:
+    - 1.00
+    - 1.25
+    - 1.00
+  default_lgd: 0.60
+  lgd_sensitivity_grid:
+    - 0.45
+    - 0.60
+    - 0.75
+  fallback_eir: 0.11
+  sicr_dpd_stage2: 30
+  sicr_dpd_stage3: 90
+  sicr_rel_pd_multiplier: 2.0
+  sicr_abs_pd_increase: 0.05
+  demo_stage2_pd_floor: 0.25
+  vasicek_rho: 0.15
+  macro_weights:
+    gdp_growth_pp: 0.25
+    unemployment_pp: -0.25
+    policy_rate_pp: -0.15
+  scenarios:
+    upside:
+      weight: 0.20
+      gdp_growth_pp: 1.5
+      unemployment_pp: -1.0
+      policy_rate_pp: -0.50
+    base:
+      weight: 0.50
+      gdp_growth_pp: 0.0
+      unemployment_pp: 0.0
+      policy_rate_pp: 0.0
+    downside:
+      weight: 0.30
+      gdp_growth_pp: -3.0
+      unemployment_pp: 2.5
+      policy_rate_pp: 1.50
