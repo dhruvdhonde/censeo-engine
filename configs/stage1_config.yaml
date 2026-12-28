@@ -40,3 +40,14 @@ leakage_guard:
   post_underwriting_columns:
     - "loan_grade"
     - "loan_int_rate"
+
+features:
+  output_parquet: "data/processed/stage1_features.parquet"
+  contract_json: "data/processed/stage1_feature_contract.json"
+
+split:
+  seed: 42
+  train_ratio: 0.60
+  val_ratio: 0.15
+  cal_ratio: 0.10
+  test_ratio: 0.15

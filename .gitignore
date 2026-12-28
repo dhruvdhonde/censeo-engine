@@ -8,3 +8,8 @@ mlruns/
 .env
 *.db
 
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+
