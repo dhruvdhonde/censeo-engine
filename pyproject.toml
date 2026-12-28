@@ -7,7 +7,17 @@ authors = [
     { name = "Dhruv Dhonde", email = "dhruvdhonde9@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "duckdb>=2.0.1",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "mlflow>=3.19.0",
+    "optbinning<1.1.0",
+    "ortools>=9.8,<9.12",
+    "polars>=2.2.0",
+    "scikit-learn>=1.10.0",
+    "shap>=0.54.1",
+]
 
 [project.scripts]
 censeo = "censeo:main"
