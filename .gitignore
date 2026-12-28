@@ -13,3 +13,9 @@ mlruns/
 __pycache__/
 *.py[cod]
 
+
+# MLflow artifacts & local model binaries
+mlartifacts/
+*.pkl
+*.joblib
+
