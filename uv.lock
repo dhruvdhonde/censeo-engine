@@ -276,6 +276,7 @@ dependencies = [
     { name = "optbinning" },
     { name = "ortools" },
     { name = "polars" },
+    { name = "pyyaml" },
     { name = "scikit-learn" },
     { name = "shap" },
 ]
@@ -289,6 +290,7 @@ requires-dist = [
     { name = "optbinning", specifier = "<1.1.0" },
     { name = "ortools", specifier = ">=9.8,<9.12" },
     { name = "polars", specifier = ">=2.2.0" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "scikit-learn", specifier = ">=1.10.0" },
     { name = "shap", specifier = ">=0.54.1" },
 ]
