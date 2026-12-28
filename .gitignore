@@ -1,0 +1,10 @@
+
+# Censeo data & artifacts
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+mlruns/
+.env
+*.db
+
