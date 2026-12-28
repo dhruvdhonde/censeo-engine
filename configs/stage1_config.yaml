@@ -13,6 +13,7 @@ schema:
     - "person_emp_length"
     - "loan_intent"
     - "loan_grade"
+    - "loan_amnt"
     - "loan_int_rate"
     - "loan_status"
     - "loan_percent_income"
@@ -105,3 +106,17 @@ lgbm:
     annual_surplus_proxy: -1
     person_home_ownership: 0
     loan_intent: 0
+
+calibration:
+  output_dir: "data/processed/stage1_calibration"
+  cal_split_seed: 42
+  venn_abers_share: 0.50
+  conformal_conformity_score: "lac"
+  primary_confidence_level: 0.90
+  confidence_levels:
+    - 0.90
+    - 0.95
+  singleton_zero_action: "AUTO_APPROVE"
+  singleton_one_action: "AUTO_DECLINE"
+  ambiguous_set_action: "HUMAN_REVIEW"
+  empty_set_action: "HUMAN_REVIEW"
