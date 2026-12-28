@@ -111,11 +111,21 @@ calibration:
   output_dir: "data/processed/stage1_calibration"
   cal_split_seed: 42
   venn_abers_share: 0.50
-  conformal_conformity_score: "lac"
-  primary_confidence_level: 0.90
-  confidence_levels:
-    - 0.90
-    - 0.95
+  primary_calibrator: "platt_sigmoid"
+  platt_alpha: 0.01
+  va_bag_folds: 5
+  primary_mondrian_profile: "m90_90"
+  marginal_ref_confidence_level: 0.90
+  mondrian_profiles:
+    - name: "m90_90"
+      cov_class_1: 0.90
+      cov_class_0: 0.90
+    - name: "m92_95"
+      cov_class_1: 0.92
+      cov_class_0: 0.95
+    - name: "m95_95"
+      cov_class_1: 0.95
+      cov_class_0: 0.95
   singleton_zero_action: "AUTO_APPROVE"
   singleton_one_action: "AUTO_DECLINE"
   ambiguous_set_action: "HUMAN_REVIEW"
