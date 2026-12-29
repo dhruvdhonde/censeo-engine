@@ -27,22 +27,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from censeo.monitoring.validation_suite import evaluate_predictions
 
 
-class PrefitProba(BaseEstimator, ClassifierMixin):
-    """Wraps precomputed calibrated PDs for MAPIE SplitConformalClassifier."""
-
-    def __init__(self) -> None:
-        self.classes_ = np.array([0, 1], dtype=np.int64)
-
-    def fit(self, X: Any, y: Any = None) -> "PrefitProba":
-        return self
-
-    def predict_proba(self, X: Any) -> np.ndarray:
-        arr = np.asarray(X, dtype=np.float64)
-        p = np.clip(arr[:, 0], 1e-6, 1.0 - 1e-6)
-        return np.column_stack([1.0 - p, p])
-
-    def predict(self, X: Any) -> np.ndarray:
-        return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int64)
+from censeo.risk_math.wrappers import PrefitProba
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
