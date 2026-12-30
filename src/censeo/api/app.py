@@ -28,11 +28,11 @@ app = FastAPI(
 
 @app.get("/health", response_model=HealthResponse)
 def health(request: Request) -> HealthResponse:
-    engine: UnderwritingEngine = request.state.engine
+    engine: UnderwritingEngine = request.app.state.engine
     return HealthResponse(**engine.health_info())
 
 
 @app.post("/v1/underwrite", response_model=UnderwriteResponse)
 def underwrite(payload: LoanApplicationRequest, request: Request) -> UnderwriteResponse:
-    engine: UnderwritingEngine = request.state.engine
+    engine: UnderwritingEngine = request.app.state.engine
     return UnderwriteResponse(**engine.underwrite(payload.model_dump()))
