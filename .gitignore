@@ -19,3 +19,7 @@ mlartifacts/
 *.pkl
 *.joblib
 
+
+# Pytest cache
+.pytest_cache/
+

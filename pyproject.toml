@@ -11,6 +11,7 @@ dependencies = [
     "dice-ml>=0.12",
     "duckdb>=2.0.1",
     "fairlearn>=0.16.0",
+    "fastapi[standard]>=0.169.1",
     "lightgbm>=4.7.0",
     "mapie>=1.6.0",
     "matplotlib>=3.11.2",
@@ -29,3 +30,8 @@ censeo = "censeo:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
